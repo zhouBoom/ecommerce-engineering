@@ -12,11 +12,15 @@ def process_create_order(db: Session, order_data: OrderCreate):
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    # 2. 校验库存 (The Vulnerability)
+    # 2. 校验库存数量必须为正
+    if order_data.quantity <= 0:
+        raise HTTPException(status_code=400, detail="Quantity must be a positive integer")
+
+    # 3. 校验库存是否充足
     if product.stock < order_data.quantity:
         raise HTTPException(status_code=400, detail="Insufficient stock")
 
-    # 3. 扣减库存 & 计算金额
+    # 4. 扣减库存 & 计算金额
     product.stock = product.stock - order_data.quantity
     total_price = product.price * order_data.quantity
 
