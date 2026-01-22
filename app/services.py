@@ -13,6 +13,9 @@ def process_create_order(db: Session, order_data: OrderCreate):
         raise HTTPException(status_code=404, detail="Product not found")
 
     # 2. 校验库存 (The Vulnerability)
+    if order_data.quantity <= 0:
+        raise HTTPException(status_code=400, detail="Quantity must be positive")
+    
     if product.stock < order_data.quantity:
         raise HTTPException(status_code=400, detail="Insufficient stock")
 
